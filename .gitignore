@@ -49,3 +49,8 @@ app.*.map.json
 
 # Local secrets (GitHub PAT)
 .env
+# Local design and review artifacts
+docs/
+
+# Local measurement artifacts
+measurement/
