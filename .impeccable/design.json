@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T00:00:00Z",
+  "title": "Design System: Hero Gym — Live Board",
+  "extensions": {
+    "colorMeta": {
+      "action-amber": {
+        "role": "primary",
+        "displayName": "كهرماني الإجراء",
+        "canonical": "#F2B544",
+        "tonalRamp": ["#3A2A08", "#5C420D", "#7E5A11", "#A07517", "#C29225", "#E1AD35", "#F2B544", "#FFD98A"]
+      },
+      "verified-green": {
+        "role": "secondary",
+        "displayName": "أخضر التحقق",
+        "canonical": "#6FD6A0",
+        "tonalRamp": ["#0B2A1B", "#154A2E", "#1E6B42", "#2F915C", "#4EB47B", "#6FD6A0", "#A6E8C5", "#DCF6E9"]
+      },
+      "expired-red": {
+        "role": "error",
+        "displayName": "أحمر الانتهاء",
+        "canonical": "#FF7A6B",
+        "tonalRamp": ["#3A0F0A", "#611A12", "#8A271B", "#B23A28", "#D6543D", "#FF7A6B", "#FFAD9F", "#FFDCD6"]
+      },
+      "board-ground": {
+        "role": "neutral",
+        "displayName": "أردواز اللوحة",
+        "canonical": "#121A1C",
+        "tonalRamp": ["#080D0E", "#0D1415", "#121A1C", "#1B2628", "#243234", "#3A4B4D", "#A9BDB8", "#F2F5F3"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "رقم الأيام المتبقية فقط." },
+      "title": { "displayName": "Title", "purpose": "عناوين الشاشة والصف المضاء." },
+      "body": { "displayName": "Body", "purpose": "الوصف والتفاصيل." },
+      "label": { "displayName": "Label", "purpose": "الوسوم والتواريخ." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "motion-fast", "value": "150ms ease-out", "purpose": "ردود الفعل اللحظية." },
+      { "name": "motion-medium", "value": "250ms cubic-bezier(0.215, 0.61, 0.355, 1)", "purpose": "انتقال الصف المضاء." }
+    ],
+    "breakpoints": [
+      { "name": "rail", "value": "720px", "purpose": "التحويل من NavigationBar إلى NavigationRail." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "زر التأكيد الوحيد داخل الصف المضاء.",
+      "html": "<button class=\"ds-btn-primary\">تأكيد</button>",
+      "css": ".ds-btn-primary { background:#F2B544; color:#241A05; font-family:'Noto Sans Arabic',sans-serif; font-size:14px; font-weight:600; min-height:48px; padding:12px 16px; border:0; border-radius:8px; cursor:pointer; transition:background 150ms ease-out; } .ds-btn-primary:hover { background:#FFD98A; } .ds-btn-primary:focus-visible { outline:2px solid #F2B544; outline-offset:2px; } .ds-btn-primary:disabled { opacity:.45; cursor:default; }"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "status-chip",
+      "description": "حالة مع نص وأيقونة؛ اللون لا يعمل وحده.",
+      "html": "<span class=\"ds-chip ds-chip-verified\"><span class=\"ds-chip-dot\"></span>متحقق منه</span>",
+      "css": ".ds-chip { display:inline-flex; align-items:center; gap:8px; min-height:32px; padding:6px 12px; border-radius:8px; font-family:'Noto Sans Arabic',sans-serif; font-size:12px; font-weight:600; } .ds-chip-verified { color:#6FD6A0; background:rgba(111,214,160,.14); border:1px solid rgba(111,214,160,.45); } .ds-chip-dot { width:8px; height:8px; border-radius:2px; background:currentColor; }"
+    },
+    {
+      "name": "Action Slot",
+      "kind": "custom",
+      "refersTo": "action-slot",
+      "description": "الصف الوحيد المضاء الذي يحمل الإجراء.",
+      "html": "<div class=\"ds-action-slot\"><span class=\"ds-action-mark\">↗</span><span class=\"ds-action-copy\"><strong>طلب خدمة</strong><small>يراجعه الإداري ويرد عليك</small></span><button class=\"ds-btn-primary\">تأكيد</button></div>",
+      "css": ".ds-action-slot { display:flex; align-items:center; gap:12px; padding:16px; border:2px solid #F2B544; border-radius:12px; background:rgba(242,181,68,.16); color:#F2F5F3; font-family:'Noto Sans Arabic',sans-serif; transition:border-color 250ms ease-out; } .ds-action-mark { width:40px; height:40px; flex:none; display:grid; place-items:center; border:2px solid #F2B544; border-radius:50%; color:#F2B544; } .ds-action-copy { display:flex; flex-direction:column; gap:4px; flex:1; } .ds-action-copy small { color:#A9BDB8; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "description": "حقل إيميل أو كلمة مرور بالحالة الفاتحة والداكنة.",
+      "html": "<label class=\"ds-field\"><span>الإيميل</span><input class=\"ds-field-input\" type=\"email\" placeholder=\"name@example.com\" /></label>",
+      "css": ".ds-field { display:flex; flex-direction:column; gap:8px; font-family:'Noto Sans Arabic',sans-serif; font-size:12px; color:#A9BDB8; } .ds-field-input { background:#243234; color:#F2F5F3; border:1px solid #3A4B4D; border-radius:8px; padding:12px; font:inherit; } .ds-field-input:focus-visible { outline:2px solid #F2B544; border-color:#F2B544; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "اللوحة الحية",
+    "overview": "لوحة حالة رياضية تُقرأ في نظرة: أرضية أردوازية داكنة، أرقام جدولية بيضاء، ولون كهرماني واحد لا يظهر إلا على الصف الذي يحتاج إجراءً. النظام Material 3 من حيث التنقل والأدوات، لكن هويته من عالم لوحة النتائج: كثافة منضبطة، قواعد رفيعة، وصف واحد مضاء وسط صفوف ساكنة. الاتجاه RTL دائماً، واللغة عربية فقط.",
+    "keyCharacteristics": [
+      "صف واحد مضاء لكل شاشة — الإجراء.",
+      "اللون يؤكد ولا يحمل المعنى وحده: نص وأيقونة مع كل حالة.",
+      "أهداف لمس ٤٨dp، وتنقل Material حسب حجم الشاشة."
+    ],
+    "rules": [
+      { "name": "The One Lit Row Rule", "body": "لا يوجد صفان مضاءان في الشاشة. إن احتاج الإداري أكثر من إجراء، يُرتبّون في قائمة انتظار ويضاء أولها فقط.", "section": "colors" },
+      { "name": "The Never-Alone Rule", "body": "لا يُستعمل لون حالة دون نص يسمّيه وأيقونة تدعمه.", "section": "colors" },
+      { "name": "The Number Is The Heading Rule", "body": "لا يوجد وسم صغير فوق الرقم الكبير. المعنى يأتي بعد الرقم في سطر لاحق.", "section": "typography" },
+      { "name": "The Flat Board Rule", "body": "أي ظل جديد يُعدّ انحرافاً عن النظام؛ استخدم درجة سطح أعلى أو حدّاً بدلاً منه.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do استخدم GymTokens وGymTheme من core/theming؛ لا قيم hex داخل الشاشات.",
+      "Do ضع كل مكوّن قابل لإعادة الاستخدام في core/widgets، وكل ما يخص ميزة في features/<feature>/ui/widgets.",
+      "Do افصل مستمع BLoC في ملف *_bloc_listener.dart مستقل.",
+      "Do اجعل الإجراء قابلاً للتبديل من action_slot_config.dart واحد."
+    ],
+    "donts": [
+      "Don't تعرض معرّف تسجيل FCM أو أي تفصيل تقني للمستخدم.",
+      "Don't تحسب الأيام بساعة الجهاز؛ استخدم endDate من السيرفر.",
+      "Don't تبني ثلاثة إجراءات قبل ٢٠٢٧-٠١-١١.",
+      "Don't تضع وسماً صغيراً فوق رقم كبير (kicker)، ولا تضف ظلاً مسطّحاً بلا تدرّج."
+    ]
+  }
+}
