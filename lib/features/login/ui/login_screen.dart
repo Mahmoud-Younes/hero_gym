@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:hero_gym/core/di/injection_container.dart';
+import 'package:hero_gym/core/di/dependency_injection.dart';
+import 'package:hero_gym/core/theming/gym_tokens.dart';
+import 'package:hero_gym/core/widgets/gym_state_view.dart';
 import 'package:hero_gym/features/login/logic/login_cubit.dart';
+import 'package:hero_gym/features/login/ui/widgets/email_and_password.dart';
+import 'package:hero_gym/features/login/ui/widgets/login_bloc_listener.dart';
+import 'package:hero_gym/features/sign_up/ui/sign_up_screen.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -16,75 +21,54 @@ class LoginScreen extends StatelessWidget {
   }
 }
 
-class LoginView extends StatefulWidget {
+class LoginView extends StatelessWidget {
   const LoginView({super.key});
-
-  @override
-  State<LoginView> createState() => _LoginViewState();
-}
-
-class _LoginViewState extends State<LoginView> {
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('تسجيل الدخول')),
-      body: BlocConsumer<LoginCubit, LoginState>(
-        listener: (context, state) {
-          if (state.status == LoginStatus.error && state.error != null) {
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(state.error!)));
-          }
-        },
-        builder: (context, state) {
-          if (state.status == LoginStatus.loading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          return Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
+      body: SafeArea(
+        child: BlocBuilder<LoginCubit, LoginState>(
+          builder: (context, state) {
+            if (state.status == LoginStatus.loading) {
+              return GymStateView.loading(message: 'جاري تسجيل الدخول...');
+            }
+            return ListView(
+              padding: const EdgeInsets.all(GymTokens.spaceLg),
               children: [
-                TextField(
-                  controller: _emailController,
-                  decoration: const InputDecoration(labelText: 'الإيميل'),
-                  keyboardType: TextInputType.emailAddress,
-                  onChanged: context.read<LoginCubit>().emailChanged,
+                Text(
+                  'مرحباً بعودتك',
+                  style: Theme.of(context).textTheme.headlineMedium,
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _passwordController,
-                  decoration: const InputDecoration(labelText: 'الباسورد'),
-                  obscureText: true,
-                  onChanged: context.read<LoginCubit>().passwordChanged,
+                const SizedBox(height: GymTokens.spaceSm),
+                Text(
+                  'سجّل الدخول لمتابعة اشتراكك وتنفيذ إجراءاتك.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
-                const SizedBox(height: 20),
-                ElevatedButton(
+                const SizedBox(height: GymTokens.spaceXl),
+                const EmailAndPassword(),
+                const SizedBox(height: GymTokens.spaceLg),
+                FilledButton(
                   onPressed: context.read<LoginCubit>().signIn,
                   child: const Text('دخول'),
                 ),
-                if (state.error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Text(
-                      state.error!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const SignUpScreen()),
                     ),
+                    child: const Text('إنشاء حساب جديد'),
                   ),
+                ),
+                const LoginBlocListener(),
               ],
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

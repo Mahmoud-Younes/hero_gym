@@ -26,11 +26,9 @@ class LoginCubit extends Cubit<LoginState> {
     }
     final email = state.email.trim();
     final password = state.password;
-    emit(LoginState(
-      status: LoginStatus.loading,
-      email: email,
-      password: password,
-    ));
+    emit(
+      LoginState(status: LoginStatus.loading, email: email, password: password),
+    );
     try {
       await _auth.signIn(email: email, password: password);
       emit(const LoginState(status: LoginStatus.success));
