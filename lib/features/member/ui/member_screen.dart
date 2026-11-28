@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:hero_gym/core/di/injection_container.dart';
+import 'package:hero_gym/core/di/dependency_injection.dart';
 import 'package:hero_gym/core/firebase/auth_repo.dart';
 import 'package:hero_gym/features/member/domain/usecases/execute_action.dart';
 import 'package:hero_gym/features/member/domain/usecases/log_value_event.dart';
+import 'package:hero_gym/features/member/logic/notification_cubit.dart';
 import 'package:hero_gym/features/member/logic/subscription_cubit.dart';
-import 'package:hero_gym/features/member/ui/widgets/service_list.dart';
-import 'package:hero_gym/features/member/ui/widgets/subscription_card.dart';
+import 'package:hero_gym/features/member/ui/widgets/action_slot_config.dart';
+import 'package:hero_gym/features/member/ui/widgets/member_bloc_listener.dart';
+import 'package:hero_gym/features/member/ui/widgets/services_page.dart';
+import 'package:hero_gym/features/member/ui/widgets/subscription_overview.dart';
 
 class MemberScreen extends StatelessWidget {
   final String uid;
@@ -16,121 +19,124 @@ class MemberScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<SubscriptionCubit>()..watch(uid),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => sl<SubscriptionCubit>()..watch(uid)),
+        BlocProvider(create: (_) => sl<NotificationCubit>()..init()),
+      ],
       child: const MemberView(),
     );
   }
 }
 
-class MemberView extends StatelessWidget {
+class MemberView extends StatefulWidget {
   const MemberView({super.key});
 
-  Future<void> _runAction(BuildContext context, MemberActionType type) async {
-    final state = context.read<SubscriptionCubit>().state;
-    final memberId = state.view?.member?.id;
-    if (memberId == null) {
-      _showMessage(context, 'لا يمكن تنفيذ الإجراء قبل تأكيد بيانات العضو');
-      return;
-    }
+  @override
+  State<MemberView> createState() => _MemberViewState();
+}
+
+class _MemberViewState extends State<MemberView> {
+  int _destination = 0;
+  bool _submitting = false;
+  bool _done = false;
+
+  Future<void> _confirmAndRun(BuildContext context, String memberId) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(kActionSlot.label),
+        content: const Text(
+          'سيُرسل طلبك إلى الإدارة. يمكنك متابعة الحالة من هذه الشاشة.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('إرسال'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    setState(() => _submitting = true);
     try {
       await sl<ExecuteAction>()(
         memberId: memberId,
-        type: type,
+        type: kActionSlot.type,
         note: 'من شاشة العضو',
       );
       await sl<LogValueEvent>()(
         memberId: memberId,
         event: 'action_submitted',
-        detail: type.name,
+        detail: kActionSlot.type.name,
       );
       if (!context.mounted) return;
-      _showMessage(context, 'تم إرسال الطلب');
-    } catch (error) {
+      setState(() => _done = true);
+      _message(context, 'تم إرسال الطلب');
+    } catch (_) {
       if (!context.mounted) return;
-      _showMessage(context, 'تعذر إرسال الطلب: $error');
+      _message(context, 'تعذّر إرسال الطلب. حاول مرة أخرى.');
+    } finally {
+      if (context.mounted) setState(() => _submitting = false);
     }
   }
 
-  void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  void _message(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _retry(BuildContext context) {
+    final uid = sl<AuthRepository>().currentUid();
+    if (uid != null) context.read<SubscriptionCubit>().watch(uid);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('اشتراكي')),
-      body: BlocConsumer<SubscriptionCubit, SubscriptionState>(
-        listener: (context, state) {
-          if (state.status == SubscriptionStatus.error && state.error != null) {
-            _showMessage(context, state.error!);
-          }
-        },
-        builder: (context, state) {
-          if (state.status == SubscriptionStatus.initial ||
-              state.status == SubscriptionStatus.loading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (state.status == SubscriptionStatus.error) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(state.error ?? 'حدث خطأ'),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: () {
-                      final uid = sl<AuthRepository>().currentUid();
-                      if (uid != null) {
-                        context.read<SubscriptionCubit>().watch(uid);
-                      }
-                    },
-                    child: const Text('إعادة المحاولة'),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          final view = state.view;
-          if (view == null) {
-            return const Center(child: Text('لا توجد بيانات'));
-          }
-
-          return RefreshIndicator(
-            onRefresh: () async {
-              final uid = sl<AuthRepository>().currentUid();
-              if (uid != null) context.read<SubscriptionCubit>().watch(uid);
-            },
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: [
-                SubscriptionCard(member: view.member, subscription: view.subscription),
-                const SizedBox(height: 16),
-                ServiceList(services: view.services),
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    ElevatedButton(
-                      onPressed: () => _runAction(context, MemberActionType.request),
-                      child: const Text('طلب خدمة'),
-                    ),
-                    ElevatedButton(
-                      onPressed: () => _runAction(context, MemberActionType.booking),
-                      child: const Text('حجز'),
-                    ),
-                    ElevatedButton(
-                      onPressed: () => _runAction(context, MemberActionType.renewal),
-                      child: const Text('تجديد'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        },
+      appBar: AppBar(
+        title: Text(_destination == 0 ? 'اشتراكي' : 'الخدمات'),
+        actions: [
+          IconButton(
+            tooltip: 'تسجيل الخروج',
+            icon: const Icon(Icons.logout_outlined),
+            onPressed: sl<AuthRepository>().signOut,
+          ),
+        ],
+      ),
+      body: Stack(
+        children: [
+          _destination == 0
+              ? SubscriptionOverview(
+                  onSubmit: _confirmAndRun,
+                  onRetry: _retry,
+                  submitting: _submitting,
+                  done: _done,
+                )
+              : const ServicesPage(),
+          const MemberBlocListener(),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _destination,
+        onDestinationSelected: (index) => setState(() => _destination = index),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.credit_card_outlined),
+            selectedIcon: Icon(Icons.credit_card),
+            label: 'اشتراكي',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.local_activity_outlined),
+            selectedIcon: Icon(Icons.local_activity),
+            label: 'الخدمات',
+          ),
+        ],
       ),
     );
   }

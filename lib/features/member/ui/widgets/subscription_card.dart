@@ -27,7 +27,8 @@ class SubscriptionCard extends StatelessWidget {
 
     final asOf = sub.asOf;
     final stale =
-        asOf != null && DateTime.now().difference(asOf) > const Duration(hours: 24);
+        asOf != null &&
+        DateTime.now().difference(asOf) > const Duration(hours: 24);
 
     return Card(
       child: Padding(
@@ -42,7 +43,9 @@ class SubscriptionCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text('الأيام المتبقية: ${sub.daysRemaining}'),
             if (sub.endDate != null)
-              Text('تاريخ الانتهاء: ${sub.endDate!.toIso8601String().substring(0, 10)}'),
+              Text(
+                'تاريخ الانتهاء: ${sub.endDate!.toIso8601String().substring(0, 10)}',
+              ),
             const SizedBox(height: 8),
             Text('حالة التحقق: ${member?.verificationState ?? 'غير معروف'}'),
             if (stale)

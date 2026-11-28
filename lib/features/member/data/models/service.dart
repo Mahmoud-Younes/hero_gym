@@ -21,10 +21,6 @@ class Service {
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      'name': name,
-      'description': description,
-      'active': active,
-    };
+    return {'name': name, 'description': description, 'active': active};
   }
 }

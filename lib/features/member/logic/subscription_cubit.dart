@@ -12,8 +12,7 @@ class SubscriptionCubit extends Cubit<SubscriptionState> {
   final ShowSubscription _showSubscription;
   StreamSubscription<SubscriptionView>? _subscription;
 
-  SubscriptionCubit(this._showSubscription)
-      : super(const SubscriptionState());
+  SubscriptionCubit(this._showSubscription) : super(const SubscriptionState());
 
   void watch(String uid) {
     _subscription?.cancel();
