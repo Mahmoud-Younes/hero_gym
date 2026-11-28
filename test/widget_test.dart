@@ -1,39 +1,51 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hero_gym/features/member/data/models/member.dart';
-import 'package:hero_gym/features/member/data/models/subscription.dart';
-import 'package:hero_gym/features/member/ui/widgets/subscription_card.dart';
+
+import 'package:hero_gym/core/theming/gym_tokens.dart';
+import 'package:hero_gym/core/widgets/gym_action_slot.dart';
+import 'package:hero_gym/core/widgets/gym_value_headline.dart';
 
 void main() {
-  testWidgets('SubscriptionCard shows plan and remaining days', (tester) async {
-    final member = Member(
-      id: 'm1',
-      paperNumber: 'T001',
-      name: 'TEST_1',
-      phone: '01000000001',
-      email: 'test@example.com',
-      authUid: 'u1',
-      verificationState: 'متحقق منه',
-      createdAt: DateTime(2026),
-    );
-    final subscription = Subscription(
-      id: 's1',
-      memberId: 'm1',
-      planType: 'شهري',
-      endDate: DateTime(2026, 12, 5),
-      daysRemaining: 7,
-      asOf: DateTime.now(),
-    );
-
+  testWidgets('GymValueHeadline shows the number as the heading', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
+        theme: GymTheme.dark,
         home: Scaffold(
-          body: SubscriptionCard(member: member, subscription: subscription),
+          body: GymValueHeadline(
+            days: 7,
+            planLabel: 'شهري',
+            asOf: DateTime(2026, 11, 28, 10, 30),
+          ),
         ),
       ),
     );
 
-    expect(find.textContaining('اشتراك شهري'), findsOneWidget);
-    expect(find.textContaining('7'), findsWidgets);
+    expect(find.text('7'), findsOneWidget);
+    expect(find.text('يوم متبقية'), findsOneWidget);
+    expect(find.textContaining('آخر تحديث'), findsOneWidget);
+  });
+
+  testWidgets('GymActionSlot confirms the single action', (tester) async {
+    var tapped = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: GymTheme.dark,
+        home: Scaffold(
+          body: GymActionSlot(
+            label: 'طلب خدمة',
+            hint: 'يراجعه الإداري ويرد عليك',
+            icon: Icons.request_quote_outlined,
+            onPressed: () => tapped = true,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
+
+    expect(tapped, isTrue);
   });
 }
