@@ -1,17 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:hero_gym/core/helpers/app_date.dart';
-import 'package:hero_gym/core/theming/gym_tokens.dart';
-import 'package:hero_gym/core/widgets/gym_action_slot.dart';
-import 'package:hero_gym/core/widgets/gym_legend_strip.dart';
+import 'package:hero_gym/core/di/dependency_injection.dart';
+import 'package:hero_gym/core/service/subscription_cache.dart';
 import 'package:hero_gym/core/widgets/gym_state_view.dart';
-import 'package:hero_gym/core/widgets/gym_status_chip.dart';
-import 'package:hero_gym/core/widgets/gym_value_headline.dart';
+import 'package:hero_gym/features/member/domain/usecases/show_subscription.dart';
 import 'package:hero_gym/features/member/logic/subscription_cubit.dart';
 import 'package:hero_gym/features/member/ui/claim_member_screen.dart';
-import 'package:hero_gym/features/member/ui/widgets/action_status_strip.dart';
-import 'package:hero_gym/features/member/ui/widgets/action_slot_config.dart';
+import 'package:hero_gym/features/member/ui/widgets/subscription_content.dart';
 
 class SubscriptionOverview extends StatelessWidget {
   final Future<void> Function(BuildContext context, String memberId) onSubmit;
@@ -27,6 +23,21 @@ class SubscriptionOverview extends StatelessWidget {
     required this.done,
   });
 
+  Widget _content({
+    required BuildContext context,
+    required SubscriptionView view,
+    required bool fromCache,
+  }) {
+    return SubscriptionContent(
+      view: view,
+      fromCache: fromCache,
+      onSubmit: onSubmit,
+      onRetry: onRetry,
+      submitting: submitting,
+      done: done,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<SubscriptionCubit, SubscriptionState>(
@@ -35,10 +46,27 @@ class SubscriptionOverview extends StatelessWidget {
             state.status == SubscriptionStatus.loading) {
           return GymStateView.loading();
         }
+
         if (state.status == SubscriptionStatus.error) {
-          return GymStateView.error(
-            message: 'لم نتمكن من تحميل اشتراكك',
-            onRetry: () => onRetry(context),
+          return FutureBuilder(
+            future: sl<SubscriptionCache>().read(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return GymStateView.loading();
+              }
+              final cached = snapshot.data;
+              if (cached != null && cached.member != null) {
+                return _content(
+                  context: context,
+                  view: cached,
+                  fromCache: true,
+                );
+              }
+              return GymStateView.error(
+                message: 'لم نتمكن من تحميل اشتراكك',
+                onRetry: () => onRetry(context),
+              );
+            },
           );
         }
 
@@ -54,81 +82,7 @@ class SubscriptionOverview extends StatelessWidget {
           );
         }
 
-        final sub = view.subscription;
-        final member = view.member!;
-        final stale =
-            sub != null &&
-            sub.asOf != null &&
-            DateTime.now().difference(sub.asOf!) > const Duration(hours: 24);
-
-        return RefreshIndicator(
-          onRefresh: () async => onRetry(context),
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
-              GymTokens.spaceLg,
-              GymTokens.spaceLg,
-              GymTokens.spaceLg,
-              GymTokens.spaceXxl,
-            ),
-            children: [
-              GymValueHeadline(
-                days: sub?.daysRemaining ?? 0,
-                planLabel: sub?.planType ?? 'غير محدد',
-                asOf: sub?.asOf,
-                stale: stale,
-              ),
-              const SizedBox(height: GymTokens.spaceLg),
-              Wrap(
-                spacing: GymTokens.spaceSm,
-                runSpacing: GymTokens.spaceSm,
-                children: [
-                  GymStatusChip(
-                    label: member.isVerified ? 'متحقق منه' : 'لم يتحقق بعد',
-                    tone: member.isVerified
-                        ? GymTone.verified
-                        : GymTone.expired,
-                    icon: member.isVerified
-                        ? Icons.verified
-                        : Icons.pending_actions,
-                  ),
-                  GymStatusChip(
-                    label: sub == null ? 'لا يوجد اشتراك' : 'اشتراك نشط',
-                    tone: sub == null ? GymTone.expired : GymTone.neutral,
-                    icon: sub == null ? Icons.block : Icons.card_membership,
-                  ),
-                ],
-              ),
-              if (sub?.endDate != null) ...[
-                const SizedBox(height: GymTokens.spaceMd),
-                Text(
-                  'ينتهي في ${AppDate.dmy(sub!.endDate)}',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-              const SizedBox(height: GymTokens.spaceXl),
-              GymActionSlot(
-                label: kActionSlot.label,
-                hint: kActionSlot.hint,
-                icon: kActionSlot.icon,
-                state: done
-                    ? GymActionState.done
-                    : submitting
-                    ? GymActionState.submitting
-                    : GymActionState.idle,
-                onPressed: () => onSubmit(context, member.id),
-              ),
-              const SizedBox(height: GymTokens.spaceMd),
-              ActionStatusStrip(memberId: member.id),
-              const SizedBox(height: GymTokens.spaceXl),
-              const Divider(),
-              const SizedBox(height: GymTokens.spaceMd),
-              const GymLegendStrip(),
-            ],
-          ),
-        );
+        return _content(context: context, view: view, fromCache: false);
       },
     );
   }

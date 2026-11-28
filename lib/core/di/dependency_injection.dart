@@ -2,11 +2,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_it/get_it.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:hero_gym/core/firebase/auth_repo.dart';
 import 'package:hero_gym/core/firebase/member_repo.dart';
 import 'package:hero_gym/core/firebase/notification_repo.dart';
 import 'package:hero_gym/core/service/local_notification_service.dart';
+import 'package:hero_gym/core/service/subscription_cache.dart';
 import 'package:hero_gym/features/admin/logic/admin_cubit.dart';
 import 'package:hero_gym/features/member/domain/usecases/claim_member.dart';
 import 'package:hero_gym/features/member/domain/usecases/execute_action.dart';
@@ -21,6 +23,7 @@ import 'package:hero_gym/features/member/logic/subscription_cubit.dart';
 final GetIt sl = GetIt.instance;
 
 Future<void> setupInjector() async {
+  final prefs = await SharedPreferences.getInstance();
   sl
     ..registerLazySingleton<AuthRepository>(
       () => FirebaseAuthRepository(FirebaseAuth.instance),
@@ -50,13 +53,14 @@ Future<void> setupInjector() async {
       () => LogValueEvent(sl<MemberRepository>()),
     )
     ..registerFactory<SubscriptionCubit>(
-      () => SubscriptionCubit(sl<ShowSubscription>()),
+      () => SubscriptionCubit(sl<ShowSubscription>(), sl<SubscriptionCache>()),
     )
     ..registerFactory<LoginCubit>(() => LoginCubit(sl<AuthRepository>()))
     ..registerFactory<SignUpCubit>(() => SignUpCubit(sl<AuthRepository>()))
     ..registerLazySingleton<LocalNotificationService>(
       LocalNotificationService.new,
     )
+    ..registerLazySingleton<SubscriptionCache>(() => SubscriptionCache(prefs))
     ..registerFactory<NotificationCubit>(
       () => NotificationCubit(
         sl<NotificationRepository>(),
