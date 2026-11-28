@@ -25,6 +25,16 @@ abstract class MemberRepository {
   });
   Future<void> logAudit(AuditEntry entry);
   Future<void> createAction(ActionRequest request);
+  Stream<List<Member>> watchAllMembers();
+  Stream<List<Subscription>> watchAllSubscriptions();
+  Stream<List<ActionRequest>> watchActions({String? memberId});
+  Future<void> reviewAction({
+    required String actionId,
+    required String status,
+    required String actor,
+    required String reason,
+  });
+  Future<void> saveService(Service service);
 }
 
 class FirebaseMemberRepository implements MemberRepository {
@@ -165,6 +175,86 @@ class FirebaseMemberRepository implements MemberRepository {
   @override
   Future<void> createAction(ActionRequest request) {
     return _db.collection(FirestorePaths.actions).add(request.toMap());
+  }
+
+  @override
+  Stream<List<Member>> watchAllMembers() {
+    return _db
+        .collection(FirestorePaths.members)
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => Member.fromMap(doc.id, doc.data()))
+              .toList(),
+        );
+  }
+
+  @override
+  Stream<List<Subscription>> watchAllSubscriptions() {
+    return _db
+        .collection(FirestorePaths.subscriptions)
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => Subscription.fromMap(doc.id, doc.data()))
+              .toList(),
+        );
+  }
+
+  @override
+  Stream<List<ActionRequest>> watchActions({String? memberId}) {
+    Query<Map<String, dynamic>> query = _db.collection(FirestorePaths.actions);
+    if (memberId != null) {
+      query = query.where('memberId', isEqualTo: memberId);
+    }
+    final epoch = DateTime.fromMillisecondsSinceEpoch(0);
+    return query.snapshots().map((snapshot) {
+      final actions = snapshot.docs
+          .map((doc) => ActionRequest.fromMap(doc.id, doc.data()))
+          .toList();
+      actions.sort(
+        (a, b) => (b.createdAt ?? epoch).compareTo(a.createdAt ?? epoch),
+      );
+      return actions;
+    });
+  }
+
+  @override
+  Future<void> reviewAction({
+    required String actionId,
+    required String status,
+    required String actor,
+    required String reason,
+  }) async {
+    final actionRef = _db.collection(FirestorePaths.actions).doc(actionId);
+    final now = DateTime.now();
+    await _db.runTransaction((transaction) async {
+      final fresh = await transaction.get(actionRef);
+      if (!fresh.exists) throw StateError('Action $actionId no longer exists');
+      transaction.update(actionRef, {
+        'status': status,
+        'reviewedAt': now,
+        'reviewedBy': actor,
+        'reviewNote': reason,
+      });
+      final auditRef = _db.collection(FirestorePaths.auditLog).doc();
+      transaction.set(auditRef, {
+        'actor': actor,
+        'timestamp': now,
+        'oldValue': fresh.data()?['status'] ?? '',
+        'newValue': status,
+        'source': 'review_action',
+        'reason': reason,
+      });
+    });
+  }
+
+  @override
+  Future<void> saveService(Service service) {
+    final ref = service.id.isEmpty
+        ? _db.collection(FirestorePaths.services).doc()
+        : _db.collection(FirestorePaths.services).doc(service.id);
+    return ref.set(service.toMap(), SetOptions(merge: true));
   }
 }
 
