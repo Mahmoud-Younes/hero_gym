@@ -1,0 +1,50 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:get_it/get_it.dart';
+
+import 'package:hero_gym/core/firebase/auth_repo.dart';
+import 'package:hero_gym/core/firebase/member_repo.dart';
+import 'package:hero_gym/core/firebase/notification_repo.dart';
+import 'package:hero_gym/features/member/domain/usecases/claim_member.dart';
+import 'package:hero_gym/features/member/domain/usecases/execute_action.dart';
+import 'package:hero_gym/features/member/domain/usecases/log_value_event.dart';
+import 'package:hero_gym/features/member/domain/usecases/show_subscription.dart';
+import 'package:hero_gym/features/login/logic/login_cubit.dart';
+import 'package:hero_gym/features/member/logic/subscription_cubit.dart';
+
+final GetIt sl = GetIt.instance;
+
+Future<void> setupInjector() async {
+  sl
+    ..registerLazySingleton<AuthRepository>(
+      () => FirebaseAuthRepository(FirebaseAuth.instance),
+    )
+    ..registerLazySingleton<MemberRepository>(
+      () => FirebaseMemberRepository(FirebaseFirestore.instance),
+    )
+    ..registerLazySingleton<NotificationRepository>(
+      () => FirebaseNotificationRepository(
+        FirebaseMessaging.instance,
+        FirebaseFirestore.instance,
+      ),
+    )
+    ..registerLazySingleton<ClaimMember>(
+      () => ClaimMember(sl<AuthRepository>(), sl<MemberRepository>()),
+    )
+    ..registerLazySingleton<ShowSubscription>(
+      () => ShowSubscription(sl<MemberRepository>()),
+    )
+    ..registerLazySingleton<ExecuteAction>(
+      () => ExecuteAction(sl<MemberRepository>()),
+    )
+    ..registerLazySingleton<LogValueEvent>(
+      () => LogValueEvent(sl<MemberRepository>()),
+    )
+    ..registerFactory<SubscriptionCubit>(
+      () => SubscriptionCubit(sl<ShowSubscription>()),
+    )
+    ..registerFactory<LoginCubit>(
+      () => LoginCubit(sl<AuthRepository>()),
+    );
+}

@@ -54,3 +54,17 @@ docs/
 
 # Local measurement artifacts
 measurement/
+
+# Local test tooling
+.e2e/
+node_modules/
+package.json
+package-lock.json
+e2e.config.ts
+tests/
+
+
+# Generated Freezed files
+*.freezed.dart
+*.g.dart
+

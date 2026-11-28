@@ -1,30 +1,39 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:hero_gym/main.dart';
+import 'package:hero_gym/features/member/data/models/member.dart';
+import 'package:hero_gym/features/member/data/models/subscription.dart';
+import 'package:hero_gym/features/member/ui/widgets/subscription_card.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('SubscriptionCard shows plan and remaining days', (tester) async {
+    final member = Member(
+      id: 'm1',
+      paperNumber: 'T001',
+      name: 'TEST_1',
+      phone: '01000000001',
+      email: 'test@example.com',
+      authUid: 'u1',
+      verificationState: 'متحقق منه',
+      createdAt: DateTime(2026),
+    );
+    final subscription = Subscription(
+      id: 's1',
+      memberId: 'm1',
+      planType: 'شهري',
+      endDate: DateTime(2026, 12, 5),
+      daysRemaining: 7,
+      asOf: DateTime.now(),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SubscriptionCard(member: member, subscription: subscription),
+        ),
+      ),
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.textContaining('اشتراك شهري'), findsOneWidget);
+    expect(find.textContaining('7'), findsWidgets);
   });
 }
