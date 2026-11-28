@@ -21,16 +21,29 @@ class ActionStatusStrip extends StatelessWidget {
         if (actions == null || actions.isEmpty) return const SizedBox.shrink();
         final latest = actions.first;
         final tone = _toneFor(latest.status);
-        return Row(
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'آخر إجراء:',
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+            Row(
+              children: [
+                Text(
+                  'آخر إجراء:',
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(width: GymTokens.spaceSm),
+                GymStatusChip(label: latest.status, tone: tone),
+              ],
             ),
-            const SizedBox(width: GymTokens.spaceSm),
-            GymStatusChip(label: latest.status, tone: tone),
+            if (latest.status == 'مرفوض' && latest.reviewNote != null) ...[
+              const SizedBox(height: GymTokens.spaceSm),
+              Text(
+                'السبب: ${latest.reviewNote}. راجع الإدارة للخطوة التالية.',
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
           ],
         );
       },

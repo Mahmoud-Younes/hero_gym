@@ -9,6 +9,7 @@ import 'package:hero_gym/core/widgets/gym_state_view.dart';
 import 'package:hero_gym/core/widgets/gym_status_chip.dart';
 import 'package:hero_gym/core/widgets/gym_value_headline.dart';
 import 'package:hero_gym/features/member/logic/subscription_cubit.dart';
+import 'package:hero_gym/features/member/ui/claim_member_screen.dart';
 import 'package:hero_gym/features/member/ui/widgets/action_status_strip.dart';
 import 'package:hero_gym/features/member/ui/widgets/action_slot_config.dart';
 
@@ -44,8 +45,12 @@ class SubscriptionOverview extends StatelessWidget {
         final view = state.view;
         if (view == null || view.member == null) {
           return GymStateView.empty(
-            message: 'لا يوجد اشتراك مرتبط بهذا الحساب',
-            detail: 'راجع الإدارة لتأكيد بياناتك.',
+            message: 'لا يوجد سجل مرتبط بهذا الحساب',
+            detail: 'اربط حسابك برقم العضو الورقي لمتابعة اشتراكك.',
+            actionLabel: 'ربط الحساب بالسجل الورقي',
+            onAction: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ClaimMemberScreen()),
+            ),
           );
         }
 

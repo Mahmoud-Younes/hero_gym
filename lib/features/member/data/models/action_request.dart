@@ -7,6 +7,7 @@ class ActionRequest {
   final String status;
   final DateTime? createdAt;
   final String note;
+  final String? reviewNote;
 
   const ActionRequest({
     required this.id,
@@ -15,6 +16,7 @@ class ActionRequest {
     required this.status,
     this.createdAt,
     required this.note,
+    this.reviewNote,
   });
 
   factory ActionRequest.fromMap(String id, Map<String, dynamic> map) {
@@ -25,6 +27,7 @@ class ActionRequest {
       status: (map['status'] as String?) ?? 'جديد',
       createdAt: dateFrom(map['createdAt']),
       note: (map['note'] as String?) ?? '',
+      reviewNote: map['reviewNote'] as String?,
     );
   }
 
@@ -35,6 +38,7 @@ class ActionRequest {
       'status': status,
       'createdAt': dateTo(createdAt ?? DateTime.now()),
       'note': note,
+      if (reviewNote != null) 'reviewNote': reviewNote,
     };
   }
 }
