@@ -9,6 +9,8 @@ class GymStateView extends StatelessWidget {
   final String? detail;
   final String? retryLabel;
   final VoidCallback? onRetry;
+  final String? actionLabel;
+  final VoidCallback? onAction;
   final bool loading;
 
   const GymStateView._({
@@ -18,6 +20,8 @@ class GymStateView extends StatelessWidget {
     this.detail,
     this.retryLabel,
     this.onRetry,
+    this.actionLabel,
+    this.onAction,
     this.loading = false,
   });
 
@@ -50,11 +54,15 @@ class GymStateView extends StatelessWidget {
     Key? key,
     String message = 'لا توجد بيانات لعرضها بعد',
     String? detail,
+    String? actionLabel,
+    VoidCallback? onAction,
   }) => GymStateView._(
     key: key,
     icon: Icons.inventory_2_outlined,
     message: message,
     detail: detail ?? 'راجع الإدارة لتأكيد بياناتك.',
+    actionLabel: actionLabel,
+    onAction: onAction,
   );
 
   @override
@@ -108,6 +116,13 @@ class GymStateView extends StatelessWidget {
                 FilledButton(
                   onPressed: onRetry,
                   child: Text(retryLabel ?? 'إعادة المحاولة'),
+                ),
+              ],
+              if (onAction != null) ...[
+                const SizedBox(height: GymTokens.spaceSm),
+                TextButton(
+                  onPressed: onAction,
+                  child: Text(actionLabel ?? 'متابعة'),
                 ),
               ],
             ],

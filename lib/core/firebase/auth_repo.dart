@@ -9,6 +9,8 @@ abstract class AuthRepository {
   Future<void> signIn({required String email, required String password});
   Future<void> signUp({required String email, required String password});
   Future<void> sendEmailVerification();
+  Future<void> sendPasswordReset(String email);
+  Future<bool> refreshEmailVerified();
   Future<void> signOut();
 }
 
@@ -59,6 +61,19 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<void> sendEmailVerification() async {
     await _auth.currentUser?.sendEmailVerification();
+  }
+
+  @override
+  Future<void> sendPasswordReset(String email) {
+    return _auth.sendPasswordResetEmail(email: email.trim());
+  }
+
+  @override
+  Future<bool> refreshEmailVerified() async {
+    final user = _auth.currentUser;
+    if (user == null) return false;
+    await user.reload();
+    return _auth.currentUser?.emailVerified ?? false;
   }
 
   @override

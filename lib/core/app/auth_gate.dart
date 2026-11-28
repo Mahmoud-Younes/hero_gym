@@ -8,6 +8,7 @@ import 'package:hero_gym/core/di/dependency_injection.dart';
 import 'package:hero_gym/core/firebase/auth_repo.dart';
 import 'package:hero_gym/features/admin/ui/admin_screen.dart';
 import 'package:hero_gym/features/login/ui/login_screen.dart';
+import 'package:hero_gym/features/login/ui/verify_email_screen.dart';
 import 'package:hero_gym/features/member/ui/member_screen.dart';
 
 /// بوابة الدور: الإدارة والعضو في نفس تطبيق أندرويد.
@@ -61,9 +62,17 @@ class _AuthGateState extends State<AuthGate> {
             const Scaffold(body: Center(child: CircularProgressIndicator())),
           );
         }
-        final home = snapshot.data == 'admin'
-            ? const AdminScreen()
-            : MemberScreen(uid: uid);
+        final auth = sl<AuthRepository>();
+        final Widget home;
+        if (!auth.isEmailVerified()) {
+          home = VerifyEmailScreen(
+            onVerified: () => setState(() => _roleFuture = null),
+          );
+        } else if (snapshot.data == 'admin') {
+          home = const AdminScreen();
+        } else {
+          home = MemberScreen(uid: uid);
+        }
         return _app(home);
       },
     );
