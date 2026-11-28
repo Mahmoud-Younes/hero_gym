@@ -14,10 +14,14 @@ class AppRouter {
       Routes.login => MaterialPageRoute(builder: (_) => const LoginScreen()),
       Routes.signUp => MaterialPageRoute(builder: (_) => const SignUpScreen()),
       Routes.admin => MaterialPageRoute(builder: (_) => const AdminScreen()),
-      Routes.member => MaterialPageRoute(
-        builder: (_) => MemberScreen(uid: settings.arguments as String),
-      ),
+      Routes.member => _memberRoute(settings),
       _ => null,
     };
+  }
+
+  static Route<dynamic>? _memberRoute(RouteSettings settings) {
+    final uid = settings.arguments;
+    if (uid is! String || uid.isEmpty) return null;
+    return MaterialPageRoute(builder: (_) => MemberScreen(uid: uid));
   }
 }

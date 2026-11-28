@@ -79,6 +79,9 @@ class _MemberViewState extends State<MemberView> {
       setState(() => _done = true);
       _message(context, 'تم إرسال الطلب');
     } catch (_) {
+      // Boundary: Firebase can raise several non-recoverable exceptions here.
+      // One plain-language message is shown instead of leaking technical detail.
+      // Revisit when the repository exposes typed failures for each action.
       if (!context.mounted) return;
       _message(context, 'تعذّر إرسال الطلب. حاول مرة أخرى.');
     } finally {
