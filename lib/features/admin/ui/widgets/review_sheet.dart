@@ -64,7 +64,18 @@ void showReviewSheet({
                 onPressed: () async {
                   final text = reason.text.trim();
                   if (text.isEmpty) return;
-                  await onSave(status, text);
+                  try {
+                    await onSave(status, text);
+                  } catch (_) {
+                    // Boundary: keep the sheet open when Firebase rejects the review.
+                    if (!sheetContext.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('تعذّر حفظ المراجعة. حاول مرة أخرى.'),
+                      ),
+                    );
+                    return;
+                  }
                   if (!sheetContext.mounted) return;
                   Navigator.of(sheetContext).pop();
                   ScaffoldMessenger.of(context).showSnackBar(

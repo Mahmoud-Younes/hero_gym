@@ -42,7 +42,18 @@ void showServicePublishSheet({
             child: FilledButton(
               onPressed: () async {
                 if (name.text.trim().isEmpty) return;
-                await onSave(name.text, description.text);
+                try {
+                  await onSave(name.text, description.text);
+                } catch (_) {
+                  // Boundary: keep the publish sheet open when the write fails.
+                  if (!sheetContext.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('تعذّر نشر الخدمة. حاول مرة أخرى.'),
+                    ),
+                  );
+                  return;
+                }
                 if (!sheetContext.mounted) return;
                 Navigator.of(sheetContext).pop();
                 ScaffoldMessenger.of(

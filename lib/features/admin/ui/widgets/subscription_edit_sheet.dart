@@ -64,7 +64,18 @@ void showSubscriptionEditSheet({
                 final parsed = DateTime.tryParse(endDate.text.trim());
                 final why = reason.text.trim();
                 if (parsed == null || why.isEmpty) return;
-                await onSave(plan.text.trim(), parsed, why);
+                try {
+                  await onSave(plan.text.trim(), parsed, why);
+                } catch (_) {
+                  // Boundary: keep the edit sheet open when the write fails.
+                  if (!sheetContext.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('تعذّر حفظ التعديل. حاول مرة أخرى.'),
+                    ),
+                  );
+                  return;
+                }
                 if (!sheetContext.mounted) return;
                 Navigator.of(sheetContext).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
