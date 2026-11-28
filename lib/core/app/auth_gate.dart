@@ -1,29 +1,88 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import 'package:hero_gym/core/routing/app_router.dart';
+import 'package:hero_gym/core/theming/gym_tokens.dart';
+import 'package:hero_gym/core/di/dependency_injection.dart';
 import 'package:hero_gym/core/firebase/auth_repo.dart';
+import 'package:hero_gym/features/admin/ui/admin_screen.dart';
 import 'package:hero_gym/features/login/ui/login_screen.dart';
 import 'package:hero_gym/features/member/ui/member_screen.dart';
-import 'package:hero_gym/core/di/injection_container.dart';
 
-class AuthGate extends StatelessWidget {
+/// بوابة الدور: الإدارة والعضو في نفس تطبيق أندرويد.
+class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
   @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  String? _uid;
+  bool _checkingAuth = true;
+  Future<String?>? _roleFuture;
+  StreamSubscription<String?>? _subscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _subscription = sl<AuthRepository>().authStateChanges().listen((uid) {
+      _roleFuture = null;
+      setState(() {
+        _uid = uid;
+        _checkingAuth = false;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return StreamBuilder<String?>(
-      stream: sl<AuthRepository>().authStateChanges(),
+    if (_checkingAuth) {
+      return _app(
+        const Scaffold(body: Center(child: CircularProgressIndicator())),
+      );
+    }
+
+    final uid = _uid;
+    if (uid == null) return _app(const LoginScreen());
+
+    return FutureBuilder<String?>(
+      future: _roleFuture ??= sl<AuthRepository>().currentRole(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const MaterialApp(
-            home: Scaffold(body: Center(child: CircularProgressIndicator())),
+          return _app(
+            const Scaffold(body: Center(child: CircularProgressIndicator())),
           );
         }
-        final uid = snapshot.data;
-        final home = uid == null
-            ? const LoginScreen()
+        final home = snapshot.data == 'admin'
+            ? const AdminScreen()
             : MemberScreen(uid: uid);
-        return MaterialApp(home: home);
+        return _app(home);
       },
+    );
+  }
+
+  Widget _app(Widget home) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Hero Gym',
+      theme: GymTheme.light,
+      darkTheme: GymTheme.dark,
+      themeMode: ThemeMode.system,
+      locale: const Locale('ar'),
+      builder: (context, child) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: child ?? const SizedBox.shrink(),
+      ),
+      home: home,
+      onGenerateRoute: AppRouter.generateRoute,
     );
   }
 }

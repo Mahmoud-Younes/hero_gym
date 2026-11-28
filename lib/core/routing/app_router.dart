@@ -1,0 +1,23 @@
+import 'package:flutter/material.dart';
+
+import 'package:hero_gym/core/routing/routes.dart';
+import 'package:hero_gym/features/admin/ui/admin_screen.dart';
+import 'package:hero_gym/features/login/ui/login_screen.dart';
+import 'package:hero_gym/features/member/ui/member_screen.dart';
+import 'package:hero_gym/features/sign_up/ui/sign_up_screen.dart';
+
+class AppRouter {
+  const AppRouter._();
+
+  static Route<dynamic>? generateRoute(RouteSettings settings) {
+    return switch (settings.name) {
+      Routes.login => MaterialPageRoute(builder: (_) => const LoginScreen()),
+      Routes.signUp => MaterialPageRoute(builder: (_) => const SignUpScreen()),
+      Routes.admin => MaterialPageRoute(builder: (_) => const AdminScreen()),
+      Routes.member => MaterialPageRoute(
+        builder: (_) => MemberScreen(uid: settings.arguments as String),
+      ),
+      _ => null,
+    };
+  }
+}

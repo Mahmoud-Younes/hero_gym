@@ -6,11 +6,14 @@ import 'package:get_it/get_it.dart';
 import 'package:hero_gym/core/firebase/auth_repo.dart';
 import 'package:hero_gym/core/firebase/member_repo.dart';
 import 'package:hero_gym/core/firebase/notification_repo.dart';
+import 'package:hero_gym/core/service/local_notification_service.dart';
 import 'package:hero_gym/features/member/domain/usecases/claim_member.dart';
 import 'package:hero_gym/features/member/domain/usecases/execute_action.dart';
 import 'package:hero_gym/features/member/domain/usecases/log_value_event.dart';
 import 'package:hero_gym/features/member/domain/usecases/show_subscription.dart';
 import 'package:hero_gym/features/login/logic/login_cubit.dart';
+import 'package:hero_gym/features/sign_up/logic/sign_up_cubit.dart';
+import 'package:hero_gym/features/member/logic/notification_cubit.dart';
 import 'package:hero_gym/features/member/logic/subscription_cubit.dart';
 
 final GetIt sl = GetIt.instance;
@@ -44,7 +47,15 @@ Future<void> setupInjector() async {
     ..registerFactory<SubscriptionCubit>(
       () => SubscriptionCubit(sl<ShowSubscription>()),
     )
-    ..registerFactory<LoginCubit>(
-      () => LoginCubit(sl<AuthRepository>()),
+    ..registerFactory<LoginCubit>(() => LoginCubit(sl<AuthRepository>()))
+    ..registerFactory<SignUpCubit>(() => SignUpCubit(sl<AuthRepository>()))
+    ..registerLazySingleton<LocalNotificationService>(
+      LocalNotificationService.new,
+    )
+    ..registerFactory<NotificationCubit>(
+      () => NotificationCubit(
+        sl<NotificationRepository>(),
+        sl<LocalNotificationService>(),
+      ),
     );
 }

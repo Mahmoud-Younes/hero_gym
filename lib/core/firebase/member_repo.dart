@@ -40,10 +40,10 @@ class FirebaseMemberRepository implements MemberRepository {
         .limit(1)
         .snapshots()
         .map((snapshot) {
-      if (snapshot.docs.isEmpty) return null;
-      final doc = snapshot.docs.first;
-      return Member.fromMap(doc.id, doc.data());
-    });
+          if (snapshot.docs.isEmpty) return null;
+          final doc = snapshot.docs.first;
+          return Member.fromMap(doc.id, doc.data());
+        });
   }
 
   @override
@@ -97,9 +97,11 @@ class FirebaseMemberRepository implements MemberRepository {
         .collection(FirestorePaths.services)
         .where('active', isEqualTo: true)
         .snapshots()
-        .map((snapshot) => snapshot.docs
-            .map((doc) => Service.fromMap(doc.id, doc.data()))
-            .toList());
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => Service.fromMap(doc.id, doc.data()))
+              .toList(),
+        );
   }
 
   @override
@@ -110,10 +112,10 @@ class FirebaseMemberRepository implements MemberRepository {
         .limit(1)
         .snapshots()
         .map((snapshot) {
-      if (snapshot.docs.isEmpty) return null;
-      final doc = snapshot.docs.first;
-      return Subscription.fromMap(doc.id, doc.data());
-    });
+          if (snapshot.docs.isEmpty) return null;
+          final doc = snapshot.docs.first;
+          return Subscription.fromMap(doc.id, doc.data());
+        });
   }
 
   @override

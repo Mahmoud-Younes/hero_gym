@@ -5,7 +5,9 @@ abstract class AuthRepository {
   String? currentUid();
   String? currentEmail();
   bool isEmailVerified();
+  Future<String?> currentRole();
   Future<void> signIn({required String email, required String password});
+  Future<void> signUp({required String email, required String password});
   Future<void> sendEmailVerification();
   Future<void> signOut();
 }
@@ -29,12 +31,29 @@ class FirebaseAuthRepository implements AuthRepository {
   bool isEmailVerified() => _auth.currentUser?.emailVerified ?? false;
 
   @override
+  Future<String?> currentRole() async {
+    final user = _auth.currentUser;
+    if (user == null) return null;
+    final result = await user.getIdTokenResult(true);
+    return result.claims?['role'] as String?;
+  }
+
+  @override
   Future<void> signIn({required String email, required String password}) async {
     await _auth.signInWithEmailAndPassword(email: email, password: password);
     final user = _auth.currentUser;
     if (user != null && !user.emailVerified) {
       await user.sendEmailVerification();
     }
+  }
+
+  @override
+  Future<void> signUp({required String email, required String password}) async {
+    final credential = await _auth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+    await credential.user?.sendEmailVerification();
   }
 
   @override
