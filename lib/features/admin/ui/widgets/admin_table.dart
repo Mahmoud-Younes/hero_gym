@@ -2,18 +2,41 @@ import 'package:flutter/material.dart';
 
 import 'package:hero_gym/core/theming/gym_tokens.dart';
 import 'package:hero_gym/core/widgets/gym_status_chip.dart';
-import 'package:hero_gym/features/admin/data/models/admin_member.dart';
+import 'package:hero_gym/features/member/data/models/member.dart';
+import 'package:hero_gym/features/member/data/models/subscription.dart';
 
-/// لوحة كثيفة للإدارة: صف واحد مضاء هو العمل المطلوب الآن.
+/// جدول كثيف للإدارة. صف واحد فقط يُضاء: أول عضو يحتاج تدخلاً.
 class AdminTable extends StatelessWidget {
-  final List<AdminMember> rows;
-  final ValueChanged<AdminMember> onRowTap;
+  final List<Member> members;
+  final List<Subscription> subscriptions;
+  final ValueChanged<Member> onMemberTap;
 
-  const AdminTable({super.key, required this.rows, required this.onRowTap});
+  const AdminTable({
+    super.key,
+    required this.members,
+    required this.subscriptions,
+    required this.onMemberTap,
+  });
+
+  Subscription? subscriptionFor(String memberId) {
+    for (final subscription in subscriptions) {
+      if (subscription.memberId == memberId) return subscription;
+    }
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    String? litMemberId;
+    for (final member in members) {
+      final subscription = subscriptionFor(member.id);
+      if (!member.isVerified || subscription == null || subscription.expired) {
+        litMemberId = member.id;
+        break;
+      }
+    }
+
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: DataTable(
@@ -29,73 +52,43 @@ class AdminTable extends StatelessWidget {
           DataColumn(label: Text('الحالة', style: theme.textTheme.labelMedium)),
         ],
         rows: [
-          for (final row in rows)
+          for (final member in members)
             DataRow(
-              color: row.needsAction
+              color: member.id == litMemberId
                   ? WidgetStatePropertyAll<Color>(
                       theme.colorScheme.primary.withValues(alpha: 0.16),
                     )
                   : null,
               cells: [
-                DataCell(Text(row.name)),
-                DataCell(Text(row.plan)),
-                DataCell(Text('${row.days}')),
+                DataCell(
+                  Text(member.name.isEmpty ? member.paperNumber : member.name),
+                ),
+                DataCell(Text(subscriptionFor(member.id)?.planType ?? '—')),
+                DataCell(
+                  Text('${subscriptionFor(member.id)?.daysRemaining ?? 0}'),
+                ),
                 DataCell(
                   GymStatusChip(
-                    label: !row.verified
+                    label: !member.isVerified
                         ? 'لم يتحقق'
-                        : row.days == 0
+                        : subscriptionFor(member.id) == null
+                        ? 'بلا اشتراك'
+                        : subscriptionFor(member.id)!.expired
                         ? 'منتهي'
-                        : row.needsAction
-                        ? 'إجراء مطلوب'
                         : 'متحقق',
-                    tone: !row.verified || row.days == 0
+                    tone:
+                        !member.isVerified ||
+                            subscriptionFor(member.id) == null ||
+                            subscriptionFor(member.id)!.expired
                         ? GymTone.expired
-                        : row.needsAction
-                        ? GymTone.action
                         : GymTone.verified,
                   ),
                 ),
               ],
-              onSelectChanged: (_) => onRowTap(row),
+              onSelectChanged: (_) => onMemberTap(member),
             ),
         ],
       ),
     );
   }
 }
-
-/// شريط تصفية يعمل فوق الجدول، لا محلّه.
-class AdminFilters extends StatelessWidget {
-  final Set<AdminFilter> selected;
-  final ValueChanged<Set<AdminFilter>> onChanged;
-
-  const AdminFilters({
-    super.key,
-    required this.selected,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SegmentedButton<AdminFilter>(
-      segments: const [
-        ButtonSegment(value: AdminFilter.all, label: Text('الكل')),
-        ButtonSegment(
-          value: AdminFilter.action,
-          label: Text('يحتاج إجراء'),
-          icon: Icon(Icons.bolt_outlined),
-        ),
-        ButtonSegment(
-          value: AdminFilter.unverified,
-          label: Text('لم يتحقق'),
-          icon: Icon(Icons.pending_actions_outlined),
-        ),
-      ],
-      selected: selected,
-      onSelectionChanged: onChanged,
-    );
-  }
-}
-
-enum AdminFilter { all, action, unverified }
