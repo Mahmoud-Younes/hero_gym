@@ -9,6 +9,7 @@ import 'package:hero_gym/core/widgets/gym_state_view.dart';
 import 'package:hero_gym/core/widgets/gym_status_chip.dart';
 import 'package:hero_gym/core/widgets/gym_value_headline.dart';
 import 'package:hero_gym/features/member/logic/subscription_cubit.dart';
+import 'package:hero_gym/features/member/ui/widgets/action_status_strip.dart';
 import 'package:hero_gym/features/member/ui/widgets/action_slot_config.dart';
 
 class SubscriptionOverview extends StatelessWidget {
@@ -114,6 +115,8 @@ class SubscriptionOverview extends StatelessWidget {
                     : GymActionState.idle,
                 onPressed: () => onSubmit(context, member.id),
               ),
+              const SizedBox(height: GymTokens.spaceMd),
+              ActionStatusStrip(memberId: member.id),
               const SizedBox(height: GymTokens.spaceXl),
               const Divider(),
               const SizedBox(height: GymTokens.spaceMd),
