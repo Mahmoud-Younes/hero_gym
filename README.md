@@ -1,17 +1,39 @@
-# hero_gym
+# Hero Gym
 
-A new Flutter project.
+تطبيق أندرويد عربي (RTL) لجيم واحد: يحوّل العضو الورقي إلى سجل رقمي موثوق، ويمنحه إجراءً واحداً قابلاً للتتبع بدل تكرار ما يقوله المدرب.
 
-## Getting Started
+> النسخة الحالية **عرض تجريبي وهمي كامل**: الأسماء والأرقام والتواريخ mock، وتعمل بدون أي إعداد Firebase. الهدف إظهار حل لمشكلة حقيقية ثم التفاوض على بيع نسخة للجيم.
 
-This project is a starting point for a Flutter application.
+## التشغيل
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+# العرض التجريبي (موصى به للتقييم)
+flutter run -t lib/main_demo.dart
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+# النسخة المرتبطة بـ Firebase
+flutter run
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## ما الذي تراه في العرض
+
+1. شاشة عرض من ثلاث صفحات: المشكلة → الحل → الأثر القابل للقياس.
+2. جانب العضو: الأيام المتبقية من تاريخ على السيرفر + طابع آخر تحديث + فتحة إجراء واحدة + حالة الطلب.
+3. جانب الإدارة: لوحة حية، قائمة طلبات بصف مضاء واحد، جدول أعضاء، تعديل اشتراك بسبب إلزامي وسجل تغييرات.
+4. شارة أعلى كل شاشة للعودة وتبديل الدور دون تسجيل خروج.
+
+## التوثيق
+
+| الملف | المحتوى |
+| ----- | ------- |
+| `docs/STRUCTURE.md` | هيكل الميزات والـ core، checklist إضافة ميزة، وسير Git/PR |
+| `docs/DEMO_PITCH.md` | سيناريو عرض ٣ دقائق واعتراضات متوقعة |
+| `DESIGN.md` | نظام التصميم «اللوحة الحية» |
+| `PRODUCT.md` | المشكلة والقرارات والبوابة |
+| `measurement/decision_rules.md` | قواعد القرار الموقّعة قبل البناء |
+
+## الجودة
+
+```bash
+flutter analyze
+flutter test
+```
