@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_it/get_it.dart';
@@ -23,6 +24,7 @@ import 'package:hero_gym/features/member/domain/usecases/show_subscription.dart'
 import 'package:hero_gym/features/member/domain/usecases/watch_member_actions.dart';
 import 'package:hero_gym/features/member/logic/notification_cubit.dart';
 import 'package:hero_gym/features/member/logic/subscription_cubit.dart';
+import 'package:hero_gym/features/notifications/logic/notifications_cubit.dart';
 import 'package:hero_gym/features/sign_up/logic/sign_up_cubit.dart';
 
 final GetIt sl = GetIt.instance;
@@ -35,6 +37,9 @@ Future<void> setupInjector({bool useMock = false}) async {
   final prefs = await SharedPreferences.getInstance();
 
   sl
+    ..registerLazySingleton<GlobalKey<NavigatorState>>(
+      GlobalKey<NavigatorState>.new,
+    )
     ..registerLazySingleton<AuthRepository>(
       () => useMock
           ? MockAuthRepository()
@@ -91,9 +96,13 @@ Future<void> setupInjector({bool useMock = false}) async {
       () => NotificationCubit(
         sl<NotificationRepository>(),
         sl<LocalNotificationService>(),
+        sl<AuthRepository>(),
       ),
     )
     ..registerFactory<AdminCubit>(
       () => AdminCubit(sl<MemberRepository>(), sl<AuthRepository>()),
+    )
+    ..registerFactory<NotificationsCubit>(
+      () => NotificationsCubit(sl<NotificationRepository>(), sl<AuthRepository>()),
     );
 }

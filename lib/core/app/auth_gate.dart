@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:hero_gym/core/routing/app_router.dart';
 import 'package:hero_gym/core/theming/gym_tokens.dart';
 import 'package:hero_gym/core/di/dependency_injection.dart';
+import 'package:hero_gym/core/service/push_notification/push_navigation.dart';
 import 'package:hero_gym/features/login/data/repos/auth_repo.dart';
 import 'package:hero_gym/features/admin/ui/admin_screen.dart';
 import 'package:hero_gym/features/login/ui/login_screen.dart';
@@ -35,6 +36,9 @@ class _AuthGateState extends State<AuthGate> {
         _checkingAuth = false;
       });
     });
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => PushNavigation.flushPending(),
+    );
   }
 
   @override
@@ -85,6 +89,7 @@ class _AuthGateState extends State<AuthGate> {
       theme: GymTheme.light,
       darkTheme: GymTheme.dark,
       themeMode: ThemeMode.system,
+      navigatorKey: sl<GlobalKey<NavigatorState>>(),
       locale: const Locale('ar'),
       builder: (context, child) => Directionality(
         textDirection: TextDirection.rtl,
