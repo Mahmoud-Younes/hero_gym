@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import 'package:hero_gym/core/app/demo_home_screen.dart';
 import 'package:hero_gym/core/di/dependency_injection.dart';
 import 'package:hero_gym/core/routing/demo_router.dart';
 import 'package:hero_gym/core/routing/routes.dart';
 import 'package:hero_gym/core/theming/gym_tokens.dart';
 import 'package:hero_gym/features/login/data/repos/mock_auth_repo.dart';
+import 'package:hero_gym/features/showcase/ui/showcase_screen.dart';
 
 /// غلاف التطبيق في وضع العرض: نفس التصميم، بيانات وهمية، وشارة للعودة للرئيسية.
 class DemoApp extends StatelessWidget {
@@ -26,7 +26,7 @@ class DemoApp extends StatelessWidget {
           children: [child ?? const SizedBox.shrink(), const DemoReturnBadge()],
         ),
       ),
-      home: const DemoHomeScreen(),
+      home: const ShowcaseScreen(),
       onGenerateRoute: DemoRouter.generateRoute,
     );
   }
