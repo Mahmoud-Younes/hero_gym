@@ -1,5 +1,5 @@
-import 'package:hero_gym/core/firebase/auth_repo.dart';
-import 'package:hero_gym/core/firebase/member_repo.dart';
+import 'package:hero_gym/features/login/data/repos/auth_repo.dart';
+import 'package:hero_gym/features/member/data/repos/member_repo.dart';
 
 class ClaimMember {
   final AuthRepository _auth;

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:hero_gym/core/routing/app_router.dart';
 import 'package:hero_gym/core/theming/gym_tokens.dart';
 import 'package:hero_gym/core/di/dependency_injection.dart';
-import 'package:hero_gym/core/firebase/auth_repo.dart';
+import 'package:hero_gym/features/login/data/repos/auth_repo.dart';
 import 'package:hero_gym/features/admin/ui/admin_screen.dart';
 import 'package:hero_gym/features/login/ui/login_screen.dart';
 import 'package:hero_gym/features/login/ui/verify_email_screen.dart';

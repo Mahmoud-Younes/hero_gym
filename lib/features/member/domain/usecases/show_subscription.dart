@@ -1,4 +1,4 @@
-import 'package:hero_gym/core/firebase/member_repo.dart';
+import 'package:hero_gym/features/member/data/repos/member_repo.dart';
 import 'package:hero_gym/features/member/data/models/member.dart';
 import 'package:hero_gym/features/member/data/models/service.dart';
 import 'package:hero_gym/features/member/data/models/subscription.dart';
