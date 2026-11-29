@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:hero_gym/core/app/demo_config.dart';
 import 'package:hero_gym/core/di/dependency_injection.dart';
 import 'package:hero_gym/features/login/data/repos/auth_repo.dart';
 import 'package:hero_gym/features/member/domain/usecases/execute_action.dart';
@@ -105,11 +106,12 @@ class _MemberViewState extends State<MemberView> {
       appBar: AppBar(
         title: Text(_destination == 0 ? 'اشتراكي' : 'الخدمات'),
         actions: [
-          IconButton(
-            tooltip: 'تسجيل الخروج',
-            icon: const Icon(Icons.logout_outlined),
-            onPressed: sl<AuthRepository>().signOut,
-          ),
+          if (!DemoConfig.enabled)
+            IconButton(
+              tooltip: 'تسجيل الخروج',
+              icon: const Icon(Icons.logout_outlined),
+              onPressed: sl<AuthRepository>().signOut,
+            ),
         ],
       ),
       body: Stack(
