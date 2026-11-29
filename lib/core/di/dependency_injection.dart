@@ -4,10 +4,11 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:hero_gym/core/firebase/auth_repo.dart';
-import 'package:hero_gym/core/firebase/member_repo.dart';
-import 'package:hero_gym/core/firebase/notification_repo.dart';
-import 'package:hero_gym/core/service/local_notification_service.dart';
+import 'package:hero_gym/features/login/data/repos/auth_repo.dart';
+import 'package:hero_gym/features/member/data/repos/member_repo.dart';
+import 'package:hero_gym/features/member/data/repos/notification_repo.dart';
+import 'package:hero_gym/core/service/flutter_local_notification_service.dart';
+import 'package:hero_gym/core/service/notification_service.dart';
 import 'package:hero_gym/core/service/subscription_cache.dart';
 import 'package:hero_gym/features/admin/logic/admin_cubit.dart';
 import 'package:hero_gym/features/member/domain/usecases/claim_member.dart';
@@ -58,7 +59,7 @@ Future<void> setupInjector() async {
     ..registerFactory<LoginCubit>(() => LoginCubit(sl<AuthRepository>()))
     ..registerFactory<SignUpCubit>(() => SignUpCubit(sl<AuthRepository>()))
     ..registerLazySingleton<LocalNotificationService>(
-      LocalNotificationService.new,
+      FlutterLocalNotificationService.new,
     )
     ..registerLazySingleton<SubscriptionCache>(() => SubscriptionCache(prefs))
     ..registerFactory<NotificationCubit>(

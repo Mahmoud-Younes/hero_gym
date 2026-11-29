@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:hero_gym/core/di/dependency_injection.dart';
-import 'package:hero_gym/core/firebase/auth_repo.dart';
+import 'package:hero_gym/features/login/data/repos/auth_repo.dart';
 import 'package:hero_gym/core/theming/gym_tokens.dart';
 import 'package:hero_gym/core/widgets/gym_state_view.dart';
 import 'package:hero_gym/features/login/logic/login_cubit.dart';

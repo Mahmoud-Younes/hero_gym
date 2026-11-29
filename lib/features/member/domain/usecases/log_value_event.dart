@@ -1,4 +1,4 @@
-import 'package:hero_gym/core/firebase/member_repo.dart';
+import 'package:hero_gym/features/member/data/repos/member_repo.dart';
 import 'package:hero_gym/features/member/data/models/audit_entry.dart';
 
 class LogValueEvent {

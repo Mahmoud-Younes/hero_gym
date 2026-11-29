@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:hero_gym/core/firebase/notification_repo.dart';
-import 'package:hero_gym/core/service/local_notification_service.dart';
+import 'package:hero_gym/features/member/data/repos/notification_repo.dart';
+import 'package:hero_gym/core/service/notification_service.dart';
 import 'package:hero_gym/features/member/data/models/notification_event.dart';
 
 part 'notification_cubit.freezed.dart';

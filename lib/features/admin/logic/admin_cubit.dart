@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:hero_gym/core/firebase/auth_repo.dart';
-import 'package:hero_gym/core/firebase/member_repo.dart';
+import 'package:hero_gym/features/login/data/repos/auth_repo.dart';
+import 'package:hero_gym/features/member/data/repos/member_repo.dart';
 import 'package:hero_gym/features/admin/logic/admin_state.dart';
 import 'package:hero_gym/features/member/data/models/action_request.dart';
 import 'package:hero_gym/features/member/data/models/member.dart';

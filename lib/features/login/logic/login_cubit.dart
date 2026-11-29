@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import 'package:hero_gym/core/firebase/auth_repo.dart';
+import 'package:hero_gym/features/login/data/repos/auth_repo.dart';
 
 part 'login_cubit.freezed.dart';
 part 'login_state.dart';
