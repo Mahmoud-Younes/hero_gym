@@ -19,6 +19,7 @@ class DemoApp extends StatelessWidget {
       theme: GymTheme.light,
       darkTheme: GymTheme.dark,
       themeMode: ThemeMode.system,
+      navigatorKey: sl<GlobalKey<NavigatorState>>(),
       locale: const Locale('ar'),
       builder: (context, child) => Directionality(
         textDirection: TextDirection.rtl,

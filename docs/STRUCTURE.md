@@ -56,7 +56,21 @@ flutter run -t lib/main_demo.dart
 5. أضف اختبار وحدة للمستودع الوهمي واختبار widget للشاشة.
 6. فرع جديد، commit، ثم PR — حتى لو التغيير صغير.
 
-## ٥. Git وGitHub (نمط `asroo_store`)
+## ٥. الإشعارات (مقتبسة من `asroo_store` ومكيّفة مع المشروع)
+
+```
+core/service/push_notification/
+├── firebase_cloud_messaging.dart   إذن + معالجات المقدمة/الخلفية/الإغلاق + توكن الجهاز
+├── push_message.dart               رسالة محايدة بين FCM والواجهة
+└── push_navigation.dart            فتح صندوق الإشعارات عند النقر
+features/member/data/repos/notification_repo.dart   حفظ التوكن + سجل الأحداث + الصندوق
+features/notifications/                             الجرس والصندوق وCubit القائمة
+firebase/functions/src/notifications.ts              رد موجّه بعد مراجعة الإجراء
+```
+
+الفرق الجوهري عن `asroo_store`: لا يوجد موضوع بث عام (`asroo-store`) ولا إرسال بالجملة. هنا الرسالة تذهب لتوكن عضو واحد في `fcm_tokens/{uid}` بعد أن يغيّر الإداري حالة طلبه، ويُسجّل الحدث في `notifications_log` مع نتيجة الإرسال. الإشعار المحلي يُعرض فقط أثناء وجود التطبيق في المقدمة، والنقر يفتح صندوق الإشعارات. في وضع العرض كل ذلك وهمي ولا يطلب إذناً.
+
+## ٦. Git وGitHub (نمط `asroo_store`)
 
 - `design_system` هو فرع الدمج الحالي (يؤدي دور `main` في المشروع المرجعي).
 - فرع لكل وحدة عمل صغيرة، باسم يوضح الميزة:

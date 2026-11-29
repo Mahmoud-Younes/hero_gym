@@ -42,9 +42,17 @@ service cloud.firestore {
     }
 
     match /notifications_log/{eventId} {
-      allow read: if isAdmin();
+      allow read: if isAdmin() || (signedIn() && resource.data.authUid == request.auth.uid);
       allow create: if signedIn();
-      allow update, delete: if false;
+      allow update: if isAdmin() || (signedIn()
+        && resource.data.authUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['openedAt', 'isSeen']));
+      allow delete: if false;
+    }
+
+    match /fcm_tokens/{uid} {
+      allow read: if isAdmin() || (signedIn() && uid == request.auth.uid);
+      allow create, update, delete: if signedIn() && uid == request.auth.uid;
     }
 
     match /actions/{actionId} {

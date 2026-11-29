@@ -12,6 +12,7 @@ import 'package:hero_gym/features/member/ui/widgets/action_slot_config.dart';
 import 'package:hero_gym/features/member/ui/widgets/member_bloc_listener.dart';
 import 'package:hero_gym/features/member/ui/widgets/services_page.dart';
 import 'package:hero_gym/features/member/ui/widgets/subscription_overview.dart';
+import 'package:hero_gym/features/notifications/ui/widgets/notification_bell.dart';
 
 class MemberScreen extends StatelessWidget {
   final String uid;
@@ -25,13 +26,15 @@ class MemberScreen extends StatelessWidget {
         BlocProvider(create: (_) => sl<SubscriptionCubit>()..watch(uid)),
         BlocProvider(create: (_) => sl<NotificationCubit>()..init()),
       ],
-      child: const MemberView(),
+      child: MemberView(uid: uid),
     );
   }
 }
 
 class MemberView extends StatefulWidget {
-  const MemberView({super.key});
+  final String uid;
+
+  const MemberView({super.key, required this.uid});
 
   @override
   State<MemberView> createState() => _MemberViewState();
@@ -106,6 +109,7 @@ class _MemberViewState extends State<MemberView> {
       appBar: AppBar(
         title: Text(_destination == 0 ? 'اشتراكي' : 'الخدمات'),
         actions: [
+          NotificationBell(uid: widget.uid),
           if (!DemoConfig.enabled)
             IconButton(
               tooltip: 'تسجيل الخروج',

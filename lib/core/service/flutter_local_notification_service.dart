@@ -1,13 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'package:hero_gym/core/service/notification_service.dart';
 
-/// تنفيذ محلي: تنبيه العضو قبل انتهاء الاشتراك بإشعار على الجهاز.
+/// تنفيذ محلي: يعرض إشعارات FCM في المقدمة ويجدول تذكير الانتهاء.
 class FlutterLocalNotificationService implements LocalNotificationService {
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
+  final StreamController<String> _taps = StreamController<String>.broadcast();
+
+  @override
+  Stream<String> get taps => _taps.stream;
 
   @override
   Future<void> init() async {
@@ -16,12 +22,43 @@ class FlutterLocalNotificationService implements LocalNotificationService {
     const darwin = DarwinInitializationSettings();
     await _plugin.initialize(
       settings: const InitializationSettings(android: android, iOS: darwin),
+      onDidReceiveNotificationResponse: (response) {
+        if (response.payload != null) _taps.add(response.payload!);
+      },
     );
     await _plugin
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
         >()
         ?.requestNotificationsPermission();
+  }
+
+  @override
+  Future<void> showMessage({
+    required String title,
+    required String body,
+    required String payload,
+  }) async {
+    await _plugin.show(
+      id: payload.hashCode,
+      title: title,
+      body: body,
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'hero_gym_actions',
+          'ردود الإدارة',
+          channelDescription: 'إشعارات مراجعة طلبات الأعضاء',
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+        iOS: DarwinNotificationDetails(
+          presentAlert: true,
+          presentBadge: true,
+          presentSound: true,
+        ),
+      ),
+      payload: payload,
+    );
   }
 
   @override
