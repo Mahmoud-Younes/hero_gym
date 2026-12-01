@@ -49,8 +49,27 @@ app.*.map.json
 
 # Local secrets (GitHub PAT)
 .env
-# Local design and review artifacts
-docs/
+# Local design and review artifacts — only the living guides are tracked
+docs/*
+!docs/STRUCTURE.md
+!docs/DEMO_PITCH.md
+
+# Kotlin build cache
+/android/.kotlin/
 
 # Local measurement artifacts
 measurement/
+
+# Local test tooling
+.e2e/
+node_modules/
+package.json
+package-lock.json
+e2e.config.ts
+tests/
+
+
+# Generated Freezed files
+*.freezed.dart
+*.g.dart
+

@@ -1,30 +1,51 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:hero_gym/main.dart';
+import 'package:hero_gym/core/theming/gym_tokens.dart';
+import 'package:hero_gym/core/widgets/gym_action_slot.dart';
+import 'package:hero_gym/core/widgets/gym_value_headline.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('GymValueHeadline shows the number as the heading', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: GymTheme.dark,
+        home: Scaffold(
+          body: GymValueHeadline(
+            days: 7,
+            planLabel: 'شهري',
+            asOf: DateTime(2026, 11, 28, 10, 30),
+          ),
+        ),
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('7'), findsOneWidget);
+    expect(find.text('يوم متبقية'), findsOneWidget);
+    expect(find.textContaining('آخر تحديث'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+  testWidgets('GymActionSlot confirms the single action', (tester) async {
+    var tapped = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: GymTheme.dark,
+        home: Scaffold(
+          body: GymActionSlot(
+            label: 'طلب خدمة',
+            hint: 'يراجعه الإداري ويرد عليك',
+            icon: Icons.request_quote_outlined,
+            onPressed: () => tapped = true,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(FilledButton));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(tapped, isTrue);
   });
 }
